@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+. ./calibre-lib
+
+if [[ -n $1 ]]; then
+	BACKUP_DIR=$(realpath "$1")
+fi
+
+shutdown_calibre
+mkdir -p "$BACKUP_DIR"
+
+export_calibre_data "$BACKUP_DIR"

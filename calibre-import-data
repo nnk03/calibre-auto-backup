@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+
+. ./calibre-lib
+
+shutdown_calibre
+import_calibre_data

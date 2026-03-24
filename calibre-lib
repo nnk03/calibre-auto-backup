@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+
+# Configuration
+TIMESTAMP=$(date +"%d-%m-%Y_%H-%M-%S")
+BACKUP_DIR="$HOME/calibre-backup-folder/backup-$TIMESTAMP"
+
+shutdown_calibre() {
+	echo "Checking if Calibre is running..."
+	# -s flag causes a running calibre instance to shut down gracefully
+	calibre-debug -s
+
+	# Give it a moment to finish closing files
+	sleep 2
+}
+
+export_calibre_data() {
+	local backup_dir="$1"
+	if [[ -z "$backup_dir" ]]; then
+		echo "backup directory not provided"
+		return 1
+	fi
+	echo "Starting backup to $backup_dir..."
+	# 'all' tells Calibre to export every library it knows about
+	calibre-debug --export-all-calibre-data "$backup_dir" all
+	local export_exit_code=$?
+	if [[ $export_exit_code -eq 0 ]]; then
+		echo "Backup successful"
+	else
+		echo "Backup unsuccessful"
+	fi
+	return $export_exit_code
+}
+
+import_calibre_data() {
+	echo "Starting import from $backup_dir and entering into interactive mode..."
+	calibre-debug --import-calibre-data "$backup_dir"
+
+	local export_exit_code=$?
+	if [[ $export_exit_code -eq 0 ]]; then
+		echo "Import successful"
+	else
+		echo "Import unsuccessful"
+	fi
+	return $export_exit_code
+}
